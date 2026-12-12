@@ -239,6 +239,11 @@ class MustInverter:
             return
         if key in self._energy_last:
             self._energy_offsets[key] = max(0.0, published - self._energy_last[key])
+            # Republish now: the setup-time poll ran before the entities existed and
+            # left the raw register in `data`. Without this the first state a
+            # restored sensor writes is the register (0 after a reset), the recorder
+            # sees a drop and books it as another meter reset in the statistics.
+            self.data[key] = self._energy_last[key] + self._energy_offsets[key]
         else:
             self._energy_restored[key] = published
 
